@@ -80,7 +80,7 @@ footer{color:#6b778a;font-size:12px;line-height:1.5;margin:18px 2px}
     </div>
   </section>
   <footer>
-    Regras: a comparação utiliza o número de telefone como identificador quando disponível; contactos com o mesmo número são tratados como o mesmo contacto. Confirma sempre os removidos antes de publicar. Mantém uma cópia de segurança do Excel original. Números devem ser guardados como texto no Excel para preservar zeros iniciais e indicativos.
+    Regras: são permitidos números de telefone repetidos. A comparação identifica os contactos pelo nome e pela respetiva ocorrência na lista; assim, pessoas diferentes podem partilhar o mesmo número. Confirma sempre os removidos antes de publicar. Mantém uma cópia de segurança do Excel original. Números devem ser guardados como texto no Excel para preservar zeros iniciais e indicativos.
   </footer>
 </main>
 <script>
@@ -92,13 +92,30 @@ function saveCurrent(list){localStorage.setItem(STORAGE_KEY,JSON.stringify(list)
 function normPhone(v){return String(v??'').trim().replace(/[\\s().-]/g,'')}
 function clean(v){return String(v??'').trim()}
 function setStatus(msg){$('status').textContent=msg}
-function makeKey(c){return normPhone(c.contacto)||clean(c.nome).toLocaleLowerCase('pt-PT')}
+function makeKeys(list){
+ const occurrences=new Map();
+ return list.map(c=>{
+  const base=clean(c.nome).toLocaleLowerCase('pt-PT');
+  const occurrence=(occurrences.get(base)||0)+1;
+  occurrences.set(base,occurrence);
+  return `${base}::${occurrence}`;
+ });
+}
 function compare(){
- const oldMap=new Map(current.map(c=>[makeKey(c),c]));
- const newMap=new Map(incoming.map(c=>[makeKey(c),c]));
+ const oldKeys=makeKeys(current), newKeys=makeKeys(incoming);
+ const oldMap=new Map(current.map((c,i)=>[oldKeys[i],c]));
+ const newMap=new Map(incoming.map((c,i)=>[newKeys[i],c]));
  changes=[];
- for(const [k,n] of newMap){const o=oldMap.get(k); if(!o)changes.push({...n,status:'new',detail:'Novo contacto'}); else if(clean(o.nome)!==clean(n.nome)||normPhone(o.contacto)!==normPhone(n.contacto))changes.push({...n,status:'changed',detail:'Dados alterados',old:o}); else changes.push({...n,status:'same',detail:'Sem alterações'});}
- for(const [k,o] of oldMap){if(!newMap.has(k))changes.push({...o,status:'removed',detail:'Não consta no Excel novo'});}
+ for(let i=0;i<incoming.length;i++){
+  const n=incoming[i], k=newKeys[i], o=oldMap.get(k);
+  if(!o)changes.push({...n,status:'new',detail:'Novo contacto'});
+  else if(normPhone(o.contacto)!==normPhone(n.contacto))changes.push({...n,status:'changed',detail:'Número alterado',old:o});
+  else changes.push({...n,status:'same',detail:'Sem alterações'});
+ }
+ for(let i=0;i<current.length;i++){
+  const o=current[i], k=oldKeys[i];
+  if(!newMap.has(k))changes.push({...o,status:'removed',detail:'Não consta no Excel novo'});
+ }
  render();
 }
 function render(){
@@ -125,7 +142,6 @@ $('excelFile').addEventListener('change',async e=>{
   const headers=Object.keys(rows[0]);const nameHeader=headers.find(h=>clean(h).toLocaleLowerCase('pt-PT')==='nome');const phoneHeader=headers.find(h=>clean(h).toLocaleLowerCase('pt-PT')==='contacto');
   if(!nameHeader||!phoneHeader)throw new Error('Não encontrei as colunas “Nome” e “Contacto”. Mantém os cabeçalhos do modelo oficial.');
   incoming=rows.map(r=>({nome:clean(r[nameHeader]),contacto:clean(r[phoneHeader])})).filter(c=>c.nome&&c.contacto);
-  const seen=new Set();for(const c of incoming){const k=makeKey(c);if(seen.has(k))throw new Error('Existem números de telefone repetidos no Excel: '+c.contacto);seen.add(k)}
   if(!incoming.length)throw new Error('Não foram encontrados contactos válidos.');
   compare();setStatus(`Ficheiro “${file.name}” carregado: ${incoming.length} contactos válidos. Revê as diferenças antes de publicar.`);
  }catch(err){incoming=null;render();setStatus('Erro: '+err.message)}
