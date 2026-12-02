@@ -1,171 +1,250 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-PT">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TJA Contacts | Agenda Telefónica</title>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<style>
-:root{font-family:Arial,Helvetica,sans-serif;color:#172033;background:#f4f6fa}
-*{box-sizing:border-box}body{margin:0}.top{background:#102b4e;color:white;padding:22px max(20px,calc((100% - 1180px)/2));}
-.top small{opacity:.8}.top h1{margin:5px 0;font-size:26px}.wrap{max-width:1180px;margin:24px auto;padding:0 18px}
-.notice{background:#fff8e7;border:1px solid #f0d48a;padding:13px 15px;border-radius:10px;color:#664b0b;line-height:1.45;margin-bottom:18px}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
-.stat,.panel{background:white;border:1px solid #e3e8f0;border-radius:12px;padding:17px;box-shadow:0 2px 8px #17203308}
-.stat strong{display:block;font-size:25px;margin-top:7px}.muted{color:#69758a;font-size:13px}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
-button,.filebtn{border:0;border-radius:8px;padding:11px 15px;font-weight:600;cursor:pointer;background:#1559a6;color:white}
-button.secondary{background:#eaf0f8;color:#18385e}button:disabled{opacity:.45;cursor:not-allowed}
-input[type=file]{display:none}.filebtn{display:inline-block}
-.panel h2{font-size:18px;margin:0 0 12px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-input[type=search]{padding:10px 12px;border:1px solid #d6deea;border-radius:8px;min-width:220px;flex:1}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid #edf0f5}th{color:#617087;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
-.tag{display:inline-block;border-radius:20px;padding:4px 8px;font-size:11px;font-weight:bold}.new{background:#e3f7eb;color:#17643a}.changed{background:#fff1d8;color:#80520a}.removed{background:#fde8e8;color:#9b2727}.same{background:#edf1f6;color:#536176}
-.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}.tabs button{background:#edf1f6;color:#34445c}.tabs button.active{background:#1559a6;color:white}
-.empty{text-align:center;color:#718096;padding:30px 12px}
-footer{color:#6b778a;font-size:12px;line-height:1.5;margin:18px 2px}
-#status{margin-top:10px;font-size:13px;color:#315b38}
-@media(max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}.top h1{font-size:22px}table{font-size:12px}th,td{padding:9px 6px}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agenda Telefónica TJA</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root{font-family:Arial,Helvetica,sans-serif;color:#172033;background:#f3f5f8}*{box-sizing:border-box}body{margin:0}.wrap{max-width:1180px;margin:0 auto;padding:28px 18px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px}.brand h1{margin:0;font-size:27px}.brand p{margin:6px 0 0;color:#667085}.panel{background:#fff;border:1px solid #e3e7ee;border-radius:14px;padding:20px;margin-bottom:18px;box-shadow:0 2px 8px #17203308}.login{max-width:440px;margin:8vh auto}.login h2{margin-top:0}.field{display:block;margin:12px 0 5px;font-weight:600;font-size:14px}input[type=email],input[type=password],input[type=search],input[type=file]{width:100%;padding:12px;border:1px solid #cfd6e1;border-radius:8px;background:#fff;font-size:15px}button{border:0;border-radius:8px;padding:11px 16px;font-weight:700;cursor:pointer;background:#155eef;color:white}button.secondary{background:#e9eef8;color:#253858}button.danger{background:#b42318}button:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.stats{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:12px}.stat{background:#f8fafc;border:1px solid #e5eaf1;border-radius:10px;padding:14px}.stat strong{display:block;font-size:25px;margin-top:5px}.muted{color:#667085}.status{margin-top:12px;padding:11px 13px;border-radius:8px;background:#eff8ff;color:#175cd3}.status.error{background:#fef3f2;color:#b42318}.status.success{background:#ecfdf3;color:#027a48}.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.toolbar input{flex:1;min-width:220px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.tabs button{background:#eef2f6;color:#344054}.tabs button.active{background:#155eef;color:white}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:620px}th,td{text-align:left;padding:11px 12px;border-bottom:1px solid #edf0f4;font-size:14px}th{color:#667085;background:#fafbfc;position:sticky;top:0}.tag{display:inline-block;padding:4px 8px;border-radius:20px;font-size:12px;font-weight:700}.tag.new{background:#ecfdf3;color:#027a48}.tag.changed{background:#fffaeb;color:#b54708}.tag.removed{background:#fef3f2;color:#b42318}.tag.same{background:#f2f4f7;color:#475467}.hidden{display:none!important}.footer{font-size:12px;color:#98a2b3;text-align:center;margin:25px 0 5px}@media(max-width:650px){.stats{grid-template-columns:repeat(2,minmax(120px,1fr))}.wrap{padding:18px 12px}.panel{padding:15px}.brand h1{font-size:23px}}
+  </style>
 </head>
 <body>
-<header class="top">
-  <small>TJA LOGÍSTICA · GESTÃO DE CONTACTOS</small>
-  <h1>Agenda Telefónica TJA</h1>
-  <div class="muted" style="color:#d5e1ef">Importar, comparar e preparar a atualização da lista de contactos</div>
-</header>
-<main class="wrap">
-  <div class="notice"><b>Importante:</b> esta primeira versão funciona como painel local no navegador. Os dados ficam guardados neste navegador. O botão “Publicar atualização” prepara e descarrega um ficheiro JSON; ainda não envia contactos para os telemóveis. Para sincronização automática será necessário desenvolver/ligar o servidor e a aplicação Android gerida pela VSDM.</div>
+  <main class="wrap">
+    <section id="loginView" class="panel login">
+      <h2>Agenda Telefónica TJA</h2>
+      <p class="muted">Acesso reservado à administração.</p>
+      <form id="loginForm">
+        <label class="field" for="email">E-mail</label>
+        <input id="email" type="email" autocomplete="username" required value="artiom.fedco@tja.pt">
+        <label class="field" for="password">Palavra-passe</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <div class="actions"><button id="loginBtn" type="submit">Entrar</button></div>
+      </form>
+      <div id="loginStatus" aria-live="polite"></div>
+    </section>
 
-  <section class="stats">
-    <div class="stat"><span class="muted">Contactos atuais</span><strong id="countCurrent">0</strong></div>
-    <div class="stat"><span class="muted">Novos</span><strong id="countNew">0</strong></div>
-    <div class="stat"><span class="muted">Alterados</span><strong id="countChanged">0</strong></div>
-    <div class="stat"><span class="muted">Removidos</span><strong id="countRemoved">0</strong></div>
-  </section>
+    <section id="appView" class="hidden">
+      <header class="top">
+        <div class="brand"><h1>Agenda Telefónica TJA</h1><p>Gestão centralizada dos contactos empresariais</p></div>
+        <button id="logoutBtn" class="secondary">Terminar sessão</button>
+      </header>
 
-  <section class="panel">
-    <h2>1. Importar o Excel oficial</h2>
-    <p class="muted">Utiliza sempre o modelo “Contatos Nomes Atualizados.xlsx”, com as colunas <b>Nome</b> e <b>Contacto</b>, na folha Folha1. Não alteres os cabeçalhos.</p>
-    <div class="actions">
-      <label class="filebtn" for="excelFile">Escolher ficheiro Excel</label>
-      <input id="excelFile" type="file" accept=".xlsx,.xls">
-      <button class="secondary" id="clearPending" disabled>Cancelar importação</button>
-    </div>
-    <div id="status" role="status">Ainda não foi importado nenhum ficheiro nesta sessão.</div>
-  </section>
+      <section class="panel">
+        <h2 style="margin-top:0">Importar ficheiro Excel</h2>
+        <p class="muted">O ficheiro deve conter as colunas <b>Nome</b> e <b>Contacto</b>. São aceites números de telefone duplicados.</p>
+        <input id="excelFile" type="file" accept=".xlsx,.xls,.csv">
+        <div class="actions"><button id="compareBtn" disabled>Comparar com a agenda</button><button id="publishBtn" disabled>Publicar atualização</button></div>
+        <div id="mainStatus" aria-live="polite"></div>
+      </section>
 
-  <section class="panel" style="margin-top:18px">
-    <h2>2. Rever diferenças</h2>
-    <div class="tabs">
-      <button class="active" data-filter="all">Todos</button>
-      <button data-filter="new">Novos</button>
-      <button data-filter="changed">Alterados</button>
-      <button data-filter="removed">Removidos</button>
-      <button data-filter="same">Sem alterações</button>
-    </div>
-    <div class="toolbar">
-      <input id="search" type="search" placeholder="Pesquisar por nome ou telefone...">
-      <span class="muted" id="shownCount"></span>
-    </div>
-    <div style="overflow-x:auto">
-      <table>
-        <thead><tr><th>Nome</th><th>Contacto</th><th>Estado</th><th>Detalhe</th></tr></thead>
-        <tbody id="rows"><tr><td colspan="4" class="empty">Importa o Excel para comparar a lista.</td></tr></tbody>
-      </table>
-    </div>
-    <div class="actions">
-      <button id="publish" disabled>Publicar atualização</button>
-      <button class="secondary" id="exportCurrent">Exportar lista atual (CSV)</button>
-    </div>
-  </section>
-  <footer>
-    Regras: são permitidos números de telefone repetidos. A comparação identifica os contactos pelo nome e pela respetiva ocorrência na lista; assim, pessoas diferentes podem partilhar o mesmo número. Confirma sempre os removidos antes de publicar. Mantém uma cópia de segurança do Excel original. Números devem ser guardados como texto no Excel para preservar zeros iniciais e indicativos.
-  </footer>
-</main>
+      <section class="panel">
+        <div class="stats">
+          <div class="stat"><span class="muted">Contactos atuais</span><strong id="countCurrent">0</strong></div>
+          <div class="stat"><span class="muted">Novos</span><strong id="countNew">0</strong></div>
+          <div class="stat"><span class="muted">Alterados</span><strong id="countChanged">0</strong></div>
+          <div class="stat"><span class="muted">Removidos</span><strong id="countRemoved">0</strong></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="toolbar"><input id="search" type="search" placeholder="Pesquisar por nome ou contacto..."><span id="totalLabel" class="muted">0 contactos</span></div>
+        <div class="tabs" id="tabs">
+          <button class="active" data-filter="all">Todos</button>
+          <button data-filter="new">Novos</button>
+          <button data-filter="changed">Alterados</button>
+          <button data-filter="removed">Removidos</button>
+          <button data-filter="same">Sem alterações</button>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Nome</th><th>Contacto atual</th><th>Contacto no Excel</th><th>Estado</th></tr></thead><tbody id="contactsBody"><tr><td colspan="4" class="muted">Importe um ficheiro Excel para começar.</td></tr></tbody></table></div>
+      </section>
+      <p class="footer">TJA Contacts · Os contactos são guardados na base de dados central.</p>
+    </section>
+  </main>
 <script>
-const STORAGE_KEY='tja_contacts_current_v1';
-let current=loadCurrent(), incoming=null, changes=[], filter='all';
-const $=id=>document.getElementById(id);
-function loadCurrent(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]')}catch{return []}}
-function saveCurrent(list){localStorage.setItem(STORAGE_KEY,JSON.stringify(list));current=list}
-function normPhone(v){return String(v??'').trim().replace(/[\\s().-]/g,'')}
-function clean(v){return String(v??'').trim()}
-function setStatus(msg){$('status').textContent=msg}
-function makeKeys(list){
- const occurrences=new Map();
- return list.map(c=>{
-  const base=clean(c.nome).toLocaleLowerCase('pt-PT');
-  const occurrence=(occurrences.get(base)||0)+1;
-  occurrences.set(base,occurrence);
-  return `${base}::${occurrence}`;
- });
-}
-function compare(){
- const oldKeys=makeKeys(current), newKeys=makeKeys(incoming);
- const oldMap=new Map(current.map((c,i)=>[oldKeys[i],c]));
- const newMap=new Map(incoming.map((c,i)=>[newKeys[i],c]));
- changes=[];
- for(let i=0;i<incoming.length;i++){
-  const n=incoming[i], k=newKeys[i], o=oldMap.get(k);
-  if(!o)changes.push({...n,status:'new',detail:'Novo contacto'});
-  else if(normPhone(o.contacto)!==normPhone(n.contacto))changes.push({...n,status:'changed',detail:'Número alterado',old:o});
-  else changes.push({...n,status:'same',detail:'Sem alterações'});
- }
- for(let i=0;i<current.length;i++){
-  const o=current[i], k=oldKeys[i];
-  if(!newMap.has(k))changes.push({...o,status:'removed',detail:'Não consta no Excel novo'});
- }
- render();
-}
-function render(){
- const counts={new:0,changed:0,removed:0,same:0};changes.forEach(c=>counts[c.status]++);
- $('countCurrent').textContent=incoming?incoming.length:current.length;
- $('countNew').textContent=counts.new;$('countChanged').textContent=counts.changed;$('countRemoved').textContent=counts.removed;
- $('publish').disabled=!incoming||incoming.length===0;
- $('clearPending').disabled=!incoming;
- const q=$('search').value.toLocaleLowerCase('pt-PT');
- const list=changes.filter(c=>(filter==='all'||c.status===filter)&&(`${c.nome} ${c.contacto}`.toLocaleLowerCase('pt-PT').includes(q)));
- $('shownCount').textContent=`${list.length} registo(s)`;
- $('rows').innerHTML=list.length?list.map(c=>`<tr><td>${esc(c.nome)}</td><td>${esc(c.contacto)}</td><td><span class="tag ${c.status}">${label(c.status)}</span></td><td>${esc(c.detail)}${c.status==='changed'&&c.old?`<br><span class="muted">Anterior: ${esc(c.old.nome)} · ${esc(c.old.contacto)}</span>`:''}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">Não existem registos nesta vista.</td></tr>';
-}
-function label(s){return {new:'Novo',changed:'Alterado',removed:'Removido',same:'Igual'}[s]}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('excelFile').addEventListener('change',async e=>{
- const file=e.target.files[0];if(!file)return;
- try{
-  if(!window.XLSX)throw new Error('Não foi possível carregar o leitor Excel. Verifica a ligação à internet e tenta novamente.');
-  const data=await file.arrayBuffer(),wb=XLSX.read(data,{type:'array',raw:false});
-  const sheet=wb.Sheets['Folha1']||wb.Sheets[wb.SheetNames[0]];
-  const rows=XLSX.utils.sheet_to_json(sheet,{defval:'',raw:false});
-  if(!rows.length)throw new Error('A folha não contém contactos.');
-  const headers=Object.keys(rows[0]);const nameHeader=headers.find(h=>clean(h).toLocaleLowerCase('pt-PT')==='nome');const phoneHeader=headers.find(h=>clean(h).toLocaleLowerCase('pt-PT')==='contacto');
-  if(!nameHeader||!phoneHeader)throw new Error('Não encontrei as colunas “Nome” e “Contacto”. Mantém os cabeçalhos do modelo oficial.');
-  incoming=rows.map(r=>({nome:clean(r[nameHeader]),contacto:clean(r[phoneHeader])})).filter(c=>c.nome&&c.contacto);
-  if(!incoming.length)throw new Error('Não foram encontrados contactos válidos.');
-  compare();setStatus(`Ficheiro “${file.name}” carregado: ${incoming.length} contactos válidos. Revê as diferenças antes de publicar.`);
- }catch(err){incoming=null;render();setStatus('Erro: '+err.message)}
- e.target.value='';
-});
-$('publish').addEventListener('click',()=>{
- if(!incoming)return;
- const removed=changes.filter(c=>c.status==='removed').length;
- if(!confirm(`Publicar esta lista com ${incoming.length} contactos? Serão removidos ${removed} contactos da lista central guardada neste navegador. Esta ação ainda não envia dados para telemóveis.`))return;
- const previous=current;saveCurrent(incoming);
- const payload={product:'TJA Contacts',schema_version:1,published_at:new Date().toISOString(),source:'Excel oficial',contacts:current};
- download('tja-contacts-update.json',JSON.stringify(payload,null,2),'application/json');
- incoming=null;changes=[];render();setStatus('Lista central atualizada neste navegador. Foi descarregado o ficheiro JSON para futura integração com o serviço de sincronização.');
-});
-$('clearPending').addEventListener('click',()=>{incoming=null;changes=[];render();setStatus('Importação cancelada. A lista atual não foi alterada.')});
-$('search').addEventListener('input',render);
-document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');filter=b.dataset.filter;render()}));
-$('exportCurrent').addEventListener('click',()=>{
- const list=incoming||current;if(!list.length){alert('Ainda não existe uma lista para exportar.');return}
- const csv='Nome;Contacto\\r\\n'+list.map(c=>[c.nome,c.contacto].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\\r\\n');
- download('TJA-Contactos.csv','\\ufeff'+csv,'text/csv;charset=utf-8');
-});
-function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
-render();
+  // Chave publicável: pode estar no painel. Nunca colocar aqui a secret/service_role key.
+  const SUPABASE_URL = 'https://jmruzdltxzcltczyinxc.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_jAcbsYCrQl0vorLhReS--Q_O8SQiBKa';
+  const ADMIN_UID = 'eafb1aca-7d78-4276-a9ab-f3e0ee766915';
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  let databaseContacts = [];
+  let importedContacts = [];
+  let comparison = [];
+  let activeFilter = 'all';
+
+  const $ = id => document.getElementById(id);
+  function showStatus(target, message, type='info') {
+    const el = $(target);
+    el.className = message ? `status ${type==='error'?'error':type==='success'?'success':''}` : '';
+    el.textContent = message;
+  }
+  function normalizeName(value) {
+    return String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\s+/g,' ');
+  }
+  function cleanPhone(value) {
+    if (value === null || value === undefined) return '';
+    return String(value).trim();
+  }
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  async function loadContacts() {
+    const {data,error} = await db.from('contacts').select('id,name,phone,is_active').eq('is_active',true).order('name');
+    if (error) throw error;
+    databaseContacts = data || [];
+    $('countCurrent').textContent = databaseContacts.length;
+  }
+  function parseExcel(file) {
+    return new Promise((resolve,reject) => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const workbook = XLSX.read(e.target.result,{type:'array',cellText:true,cellDates:false});
+          const sheetName = workbook.SheetNames.includes('Folha1') ? 'Folha1' : workbook.SheetNames[0];
+          if (!sheetName) throw new Error('O ficheiro não contém nenhuma folha.');
+          const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName],{defval:'',raw:false});
+          if (!rows.length) throw new Error('A folha selecionada não tem registos.');
+          const headers = Object.keys(rows[0]);
+          const nameHeader = headers.find(h => normalizeName(h)==='nome');
+          const phoneHeader = headers.find(h => ['contacto','contato','telefone','telemovel','numero'].includes(normalizeName(h)));
+          if (!nameHeader || !phoneHeader) throw new Error('Não encontrei as colunas Nome e Contacto. Confirme os cabeçalhos do Excel.');
+          const contacts = rows.map(r => ({name:String(r[nameHeader]??'').trim(),phone:cleanPhone(r[phoneHeader])})).filter(c => c.name && c.phone);
+          if (!contacts.length) throw new Error('Não foram encontrados contactos válidos.');
+          resolve(contacts);
+        } catch(err) { reject(err); }
+      };
+      reader.onerror = () => reject(new Error('Não foi possível ler o ficheiro.'));
+      reader.readAsArrayBuffer(file);
+    });
+  }
+  function compareContacts() {
+    const buckets = new Map();
+    databaseContacts.forEach(c => {
+      const key = normalizeName(c.name);
+      if (!buckets.has(key)) buckets.set(key,[]);
+      buckets.get(key).push({...c,matched:false});
+    });
+    comparison = importedContacts.map(incoming => {
+      const bucket = buckets.get(normalizeName(incoming.name)) || [];
+      const old = bucket.find(c => !c.matched);
+      if (!old) return {type:'new',old:null,current:incoming};
+      old.matched = true;
+      const type = cleanPhone(old.phone) === cleanPhone(incoming.phone) ? 'same' : 'changed';
+      return {type,old,current:incoming};
+    });
+    for (const bucket of buckets.values()) {
+      bucket.filter(c => !c.matched).forEach(old => comparison.push({type:'removed',old,current:null}));
+    }
+    updateStats();
+    renderTable();
+    $('publishBtn').disabled = !comparison.some(x => x.type !== 'same');
+    showStatus('mainStatus',`Comparação concluída: ${importedContacts.length} linhas válidas no Excel.`, 'success');
+  }
+  function updateStats() {
+    $('countNew').textContent = comparison.filter(x=>x.type==='new').length;
+    $('countChanged').textContent = comparison.filter(x=>x.type==='changed').length;
+    $('countRemoved').textContent = comparison.filter(x=>x.type==='removed').length;
+  }
+  function renderTable() {
+    const term = normalizeName($('search').value);
+    const visible = comparison.filter(item => {
+      const matchFilter = activeFilter==='all' || item.type===activeFilter;
+      const text = normalizeName(`${item.current?.name||item.old?.name||''} ${item.old?.phone||''} ${item.current?.phone||''}`);
+      return matchFilter && text.includes(term);
+    });
+    $('totalLabel').textContent = `${visible.length} registos`;
+    $('contactsBody').innerHTML = visible.length ? visible.map(item => {
+      const name = item.current?.name || item.old?.name || '';
+      const oldPhone = item.old?.phone || '—';
+      const newPhone = item.current?.phone || '—';
+      const labels = {new:'Novo',changed:'Alterado',removed:'Removido',same:'Sem alterações'};
+      return `<tr><td>${escapeHtml(name)}</td><td>${escapeHtml(oldPhone)}</td><td>${escapeHtml(newPhone)}</td><td><span class="tag ${item.type}">${labels[item.type]}</span></td></tr>`;
+    }).join('') : '<tr><td colspan="4" class="muted">Não existem registos para apresentar.</td></tr>';
+  }
+  async function publishChanges() {
+    const changes = comparison.filter(x=>x.type!=='same');
+    if (!changes.length) return;
+    if (!confirm(`Vai publicar ${changes.length} alterações na agenda central. Pretende continuar?`)) return;
+    $('publishBtn').disabled = true;
+    showStatus('mainStatus','A publicar alterações na base de dados...');
+    try {
+      for (const item of changes) {
+        let result;
+        if (item.type==='new') {
+          result = await db.from('contacts').insert({name:item.current.name,phone:item.current.phone,is_active:true});
+        } else if (item.type==='changed') {
+          result = await db.from('contacts').update({name:item.current.name,phone:item.current.phone,is_active:true}).eq('id',item.old.id);
+        } else {
+          result = await db.from('contacts').update({is_active:false}).eq('id',item.old.id);
+        }
+        if (result.error) throw result.error;
+      }
+      await loadContacts();
+      importedContacts = [];
+      comparison = [];
+      $('excelFile').value = '';
+      $('compareBtn').disabled = true;
+      $('publishBtn').disabled = true;
+      updateStats();
+      renderTable();
+      showStatus('mainStatus','Atualização publicada com sucesso. A agenda central já está atualizada.','success');
+    } catch(err) {
+      showStatus('mainStatus',`Erro ao publicar: ${err.message || err}. Verifique a ligação e as permissões.`, 'error');
+      $('publishBtn').disabled = false;
+    }
+  }
+
+  $('loginForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    $('loginBtn').disabled = true;
+    showStatus('loginStatus','A validar acesso...');
+    const {data,error} = await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+    $('loginBtn').disabled = false;
+    if (error) { showStatus('loginStatus',`Não foi possível entrar: ${error.message}`,'error'); return; }
+    if (data.user.id !== ADMIN_UID) {
+      await db.auth.signOut();
+      showStatus('loginStatus','Esta conta não tem autorização para administrar a agenda.','error');
+      return;
+    }
+    await enterApp();
+  });
+  async function enterApp() {
+    $('loginView').classList.add('hidden');
+    $('appView').classList.remove('hidden');
+    try { await loadContacts(); }
+    catch(err) { showStatus('mainStatus',`Erro ao carregar contactos: ${err.message || err}`,'error'); }
+  }
+  $('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();location.reload();});
+  $('excelFile').addEventListener('change',()=>{
+    const file=$('excelFile').files[0];
+    $('compareBtn').disabled=!file;
+    $('publishBtn').disabled=true;
+    importedContacts=[];comparison=[];updateStats();renderTable();
+    showStatus('mainStatus',file?`Ficheiro selecionado: ${file.name}`:'');
+  });
+  $('compareBtn').addEventListener('click',async()=>{
+    const file=$('excelFile').files[0]; if(!file)return;
+    $('compareBtn').disabled=true;
+    try { importedContacts=await parseExcel(file); compareContacts(); }
+    catch(err) { showStatus('mainStatus',err.message||String(err),'error'); }
+    finally { $('compareBtn').disabled=false; }
+  });
+  $('publishBtn').addEventListener('click',publishChanges);
+  $('search').addEventListener('input',renderTable);
+  $('tabs').addEventListener('click',e=>{
+    const btn=e.target.closest('button[data-filter]'); if(!btn)return;
+    activeFilter=btn.dataset.filter;
+    $('tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===btn));
+    renderTable();
+  });
+  (async()=>{
+    const {data}=await db.auth.getSession();
+    const user=data.session?.user;
+    if(user?.id===ADMIN_UID) await enterApp();
+    else if(user) await db.auth.signOut();
+  })();
 </script>
 </body>
 </html>
